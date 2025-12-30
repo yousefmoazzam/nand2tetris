@@ -19,5 +19,22 @@ CHIP Memory {
     OUT out[16];
 
     PARTS:
-    //// Replace this comment with your code.
+    // Demultiplex between:
+    // - RAM
+    // - screen or keyboard memory map
+    DMux(in=load, sel=address[14], a=loadram, b=loadscreenorkeyboard);
+
+    // Define the three memory chips that are provided via a single interface
+    // by the top-level `Memory` chip
+    RAM16K(in=in, load=loadram, address=address[0..13], out=outram);
+    Screen(in=in, load=loadscreenorkeyboard, address=address[0..12], out=outscreen);
+    Keyboard(out=outkeyboard);
+
+    // Choose between `Screen` output and `Keyboard` output based on the 13th
+    // bit (counting from 0)
+    Mux16(a=outscreen, b=outkeyboard, sel=address[13], out=outscreenoroutkeyboard);
+
+    // Choose between `RAM16K` output and the memory map output based on the
+    // 14th bit (counting from 0)
+    Mux16(a=outram, b=outscreenoroutkeyboard, sel=address[14], out=out);
 }
