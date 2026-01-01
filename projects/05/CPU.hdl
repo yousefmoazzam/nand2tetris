@@ -32,5 +32,23 @@ CHIP CPU {
         pc[15];          // Address of next instruction
 
     PARTS:
-    //// Replace this comment with your code.
+    Mux16(a=instruction, b=aluout, sel=instruction[15], out=firstmuxout);
+
+    // TODO: pass proper input pin values to ALU; for now, hardcode all inputs
+    // to 0
+    ALU(x=false, y=false, zx=false, nx=false, zy=false, ny=false, f=false, no=false, out=aluout, zr=true, ng=false);
+
+    // If the instruction is an A instruction, then the `load` bit of the A
+    // register should be set
+    Not(in=instruction[15], out=aregisterloadainstructionpath);
+
+    // If the instruction is a C instruction, then the `load` bit of the A
+    // register should only be set if any of the three jump field bits are set
+    Or8Way(in[0]=instruction[2], in[1]=instruction[1], in[2]=instruction[0], in[3..7]=false, out=aregisterloadcinstructionpath);
+
+    // Determine if the `load` bit of the A register should be set, based on if
+    // `instruction` is an A or C instruction
+    Mux(a=aregisterloadainstructionpath, b=aregisterloadcinstructionpath, sel=instruction[15], out=aregisterload);
+
+    ARegister(in=firstmuxout, load=aregisterload, out=aregisterout);
 }
