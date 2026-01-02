@@ -36,7 +36,7 @@ CHIP CPU {
 
     // TODO: pass proper input pin values to ALU; for now, hardcode some inputs
     // to 0
-    ALU(x=false, y=aregisterout, zx=false, nx=false, zy=false, ny=false, f=false, no=false, out=aluout, zr=true, ng=false);
+    ALU(x=dregisterout, y=aregisterout, zx=false, nx=false, zy=false, ny=false, f=false, no=false, out=aluout, zr=true, ng=false);
 
     // If the instruction is an A instruction, then the `load` bit of the A
     // register should be set
@@ -51,4 +51,6 @@ CHIP CPU {
     Mux(a=aregisterloadainstructionpath, b=aregisterloadcinstructionpath, sel=instruction[15], out=aregisterload);
 
     ARegister(in=firstmuxout, load=aregisterload, out=aregisterout);
+
+    DRegister(in=false, load=false, out=dregisterout);
 }
