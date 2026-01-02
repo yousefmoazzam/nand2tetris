@@ -34,9 +34,9 @@ CHIP CPU {
     PARTS:
     Mux16(a=instruction, b=aluout, sel=instruction[15], out=firstmuxout);
 
-    // TODO: pass proper input pin values to ALU; for now, hardcode all inputs
+    // TODO: pass proper input pin values to ALU; for now, hardcode some inputs
     // to 0
-    ALU(x=false, y=false, zx=false, nx=false, zy=false, ny=false, f=false, no=false, out=aluout, zr=true, ng=false);
+    ALU(x=false, y=aregisterout, zx=false, nx=false, zy=false, ny=false, f=false, no=false, out=aluout, zr=true, ng=false);
 
     // If the instruction is an A instruction, then the `load` bit of the A
     // register should be set
