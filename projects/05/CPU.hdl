@@ -34,9 +34,9 @@ CHIP CPU {
     PARTS:
     Mux16(a=instruction, b=aluout, sel=instruction[15], out=firstmuxout);
 
-    // TODO: pass proper input pin values to ALU; for now, hardcode some inputs
-    // to 0
-    ALU(x=dregisterout, y=aregisterout, zx=false, nx=false, zy=false, ny=false, f=false, no=false, out=aluout, zr=true, ng=false);
+    // TODO: define proper output pins of ALU; for now, set output pins to
+    // hardcoded values
+    ALU(x=dregisterout, y=aregisterout, zx=instruction[11], nx=instruction[10], zy=instruction[9], ny=instruction[8], f=instruction[7], no=instruction[6], out=aluout, zr=true, ng=false);
 
     // If the instruction is an A instruction, then the `load` bit of the A
     // register should be set
@@ -52,5 +52,10 @@ CHIP CPU {
 
     ARegister(in=firstmuxout, load=aregisterload, out=aregisterout);
 
-    DRegister(in=false, load=false, out=dregisterout);
+    // Check if the D register's `load` bit needs to be set (if the instruction
+    // is a C instruction and the bit associated with the D register in the
+    // destination field of the C instruction is set)
+    And(a=instruction[15], b=instruction[4], out=dregisterload);
+
+    DRegister(in=aluout, load=dregisterload, out=dregisterout);
 }
