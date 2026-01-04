@@ -56,7 +56,7 @@ CHIP CPU {
     // `instruction` is an A or C instruction
     Mux(a=aregisterloadainstructionpath, b=aregisterloadcinstructionpath, sel=instruction[15], out=aregisterload);
 
-    ARegister(in=firstmuxout, load=aregisterload, out=aregisterout);
+    ARegister(in=firstmuxout, load=aregisterload, out=aregisterout, out[0..14]=addressM);
 
     // Check if the D register's `load` bit needs to be set (if the instruction
     // is a C instruction and the bit associated with the D register in the
