@@ -34,9 +34,13 @@ CHIP CPU {
     PARTS:
     Mux16(a=instruction, b=aluout, sel=instruction[15], out=firstmuxout);
 
+    // Determine if the instruction is a C instruction where the M register is
+    // a destination
+    And(a=instruction[15], b=instruction[3], out=mregisterwrite, out=writeM);
+
     // TODO: define proper output pins of ALU; for now, set output pins to
     // hardcoded values
-    ALU(x=dregisterout, y=aluyinput, zx=instruction[11], nx=instruction[10], zy=instruction[9], ny=instruction[8], f=instruction[7], no=instruction[6], out=aluout, zr=true, ng=false);
+    ALU(x=dregisterout, y=aluyinput, zx=instruction[11], nx=instruction[10], zy=instruction[9], ny=instruction[8], f=instruction[7], no=instruction[6], out=aluout, out=outM, zr=true, ng=false);
 
     // If the instruction is an A instruction, then the `load` bit of the A
     // register should be set
