@@ -36,7 +36,7 @@ CHIP CPU {
 
     // TODO: define proper output pins of ALU; for now, set output pins to
     // hardcoded values
-    ALU(x=dregisterout, y=aregisterout, zx=instruction[11], nx=instruction[10], zy=instruction[9], ny=instruction[8], f=instruction[7], no=instruction[6], out=aluout, zr=true, ng=false);
+    ALU(x=dregisterout, y=aluyinput, zx=instruction[11], nx=instruction[10], zy=instruction[9], ny=instruction[8], f=instruction[7], no=instruction[6], out=aluout, zr=true, ng=false);
 
     // If the instruction is an A instruction, then the `load` bit of the A
     // register should be set
@@ -47,6 +47,10 @@ CHIP CPU {
     // - any of the three jump field bits are set
     // - the bit in the destination field corresponding to the A register is set
     Or8Way(in[0]=instruction[2], in[1]=instruction[1], in[2]=instruction[0], in[3]=instruction[5], in[4..7]=false, out=aregisterloadcinstructionpath);
+
+    // Choose between the A register and M register's value to be piped into
+    // the ALU's `y` input
+    Mux16(a=aregisterout, b=inM, sel=instruction[12], out=aluyinput);
 
     // Determine if the `load` bit of the A register should be set, based on if
     // `instruction` is an A or C instruction
