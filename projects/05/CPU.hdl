@@ -68,4 +68,7 @@ CHIP CPU {
     And(a=instruction[15], b=instruction[4], out=dregisterload);
 
     DRegister(in=aluout, load=dregisterload, out=dregisterout);
+
+    // For now, hardcode the program counter to always increment
+    PC(in=false, inc=true, load=false, reset=false, out[0..14]=pc);
 }
