@@ -38,9 +38,7 @@ CHIP CPU {
     // a destination
     And(a=instruction[15], b=instruction[3], out=mregisterwrite, out=writeM);
 
-    // TODO: define proper output pins of ALU; for now, set output pins to
-    // hardcoded values
-    ALU(x=dregisterout, y=aluyinput, zx=instruction[11], nx=instruction[10], zy=instruction[9], ny=instruction[8], f=instruction[7], no=instruction[6], out=aluout, out=outM, out[15]=aluoutmsb,  out[0..7]=aluoutlowerhalf, out[8..15]=aluoutupperhalf, zr=true, ng=false);
+    ALU(x=dregisterout, y=aluyinput, zx=instruction[11], nx=instruction[10], zy=instruction[9], ny=instruction[8], f=instruction[7], no=instruction[6], out=aluout, out=outM, out[15]=aluoutmsb,  out[0..7]=aluoutlowerhalf, out[8..15]=aluoutupperhalf, zr=isaluoutzero, ng=isaluoutneg);
 
     // If the instruction is an A instruction, then the `load` bit of the A
     // register should be set
@@ -69,25 +67,22 @@ CHIP CPU {
     Or8Way(in[0]=instruction[0], in[1]=instruction[1], in[2]=instruction[2], in[3..7]=false, out=anyjumpbitsset);
     And(a=instruction[15], b=anyjumpbitsset, out=isjumpinstruction);
 
-    // Perform the check of if the ALU output is equal to 0
+    // Perform the check of if the ALU output is greater than 0
     Or8Way(in=aluoutlowerhalf, out=aluoutlowerhalfanybitset);
     Or8Way(in=aluoutupperhalf, out=aluoutupperhalfanybitset);
     Or(a=aluoutlowerhalfanybitset, b=aluoutupperhalfanybitset, out=aluoutanybitset);
-    Not(in=aluoutanybitset, out=aluoutequalzero);
-
-    // Perform the check of if the ALU output is greater than 0
     Not(in=aluoutmsb, out=aluoutmsbiszero);
     And(a=aluoutmsbiszero, b=aluoutanybitset, out=aluoutgreaterthanzero);
 
     // Multiplex across a hardcoded 0 (for when the check shouldn't play a role
     // in the checking of the ALU output) and the check of if the ALU output is
     // less than 0
-    Mux(a=false, b=aluoutmsb, sel=instruction[2], out=lessthanzerores);
+    Mux(a=false, b=isaluoutneg, sel=instruction[2], out=lessthanzerores);
 
     // Multiplex across a hardcoded 0 (for when the check shouldn't play a role
     // in the checking of the ALU output) and the check of if the ALU output is
     // equal to 0
-    Mux(a=false, b=aluoutequalzero, sel=instruction[1], out=equaltozerores);
+    Mux(a=false, b=isaluoutzero, sel=instruction[1], out=equaltozerores);
 
     // Multiplex across a hardcoded 0 (for when the check shouldn't play a role
     // in the checking of the ALU output) and the check of if the ALU output is
