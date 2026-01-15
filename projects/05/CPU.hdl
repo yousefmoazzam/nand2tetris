@@ -99,5 +99,5 @@ CHIP CPU {
     // Check if the program counter should be incrementing or not
     Not(in=shouldjump, out=shouldincrement);
 
-    PC(in=aregisterout, inc=shouldincrement, load=shouldjump, reset=false, out[0..14]=pc);
+    PC(in=aregisterout, inc=shouldincrement, load=shouldjump, reset=reset, out[0..14]=pc);
 }
